@@ -72,7 +72,7 @@ function service_ip {
 	# retry for max 10s (5*2s)
 	for _ in $(seq 1 5); do
 		ip="$(docker container inspect "$cid" --format '{{ (index .NetworkSettings.Networks "docker-elk_elk").IPAddress }}')"
-		if [ -n "$ip" ]; then
+		if [[ "$ip" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
 			break
 		fi
 
