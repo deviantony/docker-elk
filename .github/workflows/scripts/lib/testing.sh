@@ -60,8 +60,6 @@ function container_id {
 function service_ip {
 	local svc=$1
 
-	local ip
-
 	local cid
 	cid="$(container_id "$svc")"
 
@@ -69,12 +67,13 @@ function service_ip {
 
 	local -i was_retried=0
 
-	# retry for max 10s (5*2s)
-	for _ in $(seq 1 5); do
+	# retry for max 30s (15*2s)
+	for _ in $(seq 1 15); do
 		ip="$(docker container inspect "$cid" --format '{{ (index .NetworkSettings.Networks "docker-elk_elk").IPAddress }}')"
 		if [[ "$ip" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
 			break
 		fi
+		ip=''
 
 		was_retried=1
 		echo -n '.' >&2
