@@ -142,18 +142,33 @@ function check_user_exists {
 	return $result
 }
 
+# Escape a string for safe inclusion inside a JSON string literal.
+function json_escape {
+	local str=$1
+	str=${str//\\/\\\\}
+	str=${str//\"/\\\"}
+	str=${str//$'\b'/\\b}
+	str=${str//$'\f'/\\f}
+	str=${str//$'\n'/\\n}
+	str=${str//$'\r'/\\r}
+	str=${str//$'\t'/\\t}
+	printf '%s' "$str"
+}
+
 # Set password of a given Elasticsearch user.
 function set_user_password {
 	local username=$1
 	local password=$2
 
 	local elasticsearch_host="${ELASTICSEARCH_HOST:-elasticsearch}"
+	local escaped_password
+	escaped_password="$(json_escape "$password")"
 
 	local -a args=( '-s' '-D-' '-m15' '-w' '%{http_code}'
 		"http://${elasticsearch_host}:9200/_security/user/${username}/_password"
 		'-X' 'POST'
 		'-H' 'Content-Type: application/json'
-		'-d' "{\"password\" : \"${password}\"}"
+		'-d' "{\"password\" : \"${escaped_password}\"}"
 		)
 
 	augment_curl_args args
@@ -180,12 +195,16 @@ function create_user {
 	local role=$3
 
 	local elasticsearch_host="${ELASTICSEARCH_HOST:-elasticsearch}"
+	local escaped_password
+	escaped_password="$(json_escape "$password")"
+	local escaped_role
+	escaped_role="$(json_escape "$role")"
 
 	local -a args=( '-s' '-D-' '-m15' '-w' '%{http_code}'
 		"http://${elasticsearch_host}:9200/_security/user/${username}"
 		'-X' 'POST'
 		'-H' 'Content-Type: application/json'
-		'-d' "{\"password\":\"${password}\",\"roles\":[\"${role}\"]}"
+		'-d' "{\"password\":\"${escaped_password}\",\"roles\":[\"${escaped_role}\"]}"
 		)
 
 	augment_curl_args args
