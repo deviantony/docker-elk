@@ -47,6 +47,8 @@ function wait_for_elasticsearch {
 
 		if ((exit_code)); then
 			result=$exit_code
+		else
+			result=1
 		fi
 
 		if [[ "${output: -3}" -eq 200 ]]; then
@@ -95,6 +97,8 @@ function wait_for_builtin_users {
 
 		if ((exit_code)); then
 			result=$exit_code
+		else
+			result=1
 		fi
 
 		# we expect more than just the 'elastic' user in the result
