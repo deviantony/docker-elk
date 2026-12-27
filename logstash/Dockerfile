@@ -1,7 +1,7 @@
 ARG ELASTIC_VERSION
 
 # https://www.docker.elastic.co/
-FROM docker.elastic.co/logstash/logstash:${ELASTIC_VERSION:-8.19.26}
+FROM docker.elastic.co/logstash/logstash:${ELASTIC_VERSION:-8.19.27}
 
 # Add your logstash plugins setup here
 # Example: RUN logstash-plugin install logstash-filter-json
