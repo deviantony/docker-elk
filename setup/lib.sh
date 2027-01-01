@@ -134,10 +134,10 @@ function check_user_exists {
 	fi
 
 	if ((result)); then
-		echo -e "\n${output::-3}"
-	else
-		echo "$exists"
+		echo -e "\n${output::-3}" >&2
 	fi
+
+	echo "$exists"
 
 	return $result
 }
