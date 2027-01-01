@@ -135,9 +135,9 @@ function check_user_exists {
 
 	if ((result)); then
 		echo -e "\n${output::-3}" >&2
-	else
-		echo "$exists"
 	fi
+
+	echo "$exists"
 
 	return $result
 }
