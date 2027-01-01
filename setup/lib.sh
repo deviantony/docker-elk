@@ -45,15 +45,15 @@ function wait_for_elasticsearch {
 		local -i exit_code=0
 		output="$(curl "${args[@]}")" || exit_code=$?
 
-		if ((exit_code)); then
-			result=$exit_code
-		else
-			result=1
-		fi
-
 		if [[ "${output: -3}" -eq 200 ]]; then
 			result=0
 			break
+		fi
+
+		# reflect the last attempt: curl's exit code, or 1 for a status code ≠ 200
+		result=1
+		if ((exit_code)); then
+			result=$exit_code
 		fi
 
 		sleep 5
@@ -95,16 +95,16 @@ function wait_for_builtin_users {
 			fi
 		done < <(curl "${args[@]}"; printf '%s' "$?")
 
-		if ((exit_code)); then
-			result=$exit_code
-		else
-			result=1
-		fi
-
 		# we expect more than just the 'elastic' user in the result
 		if (( num_users > 1 )); then
 			result=0
 			break
+		fi
+
+		# reflect the last attempt: curl's exit code, or 1 for too few users
+		result=1
+		if ((exit_code)); then
+			result=$exit_code
 		fi
 
 		sleep 1
